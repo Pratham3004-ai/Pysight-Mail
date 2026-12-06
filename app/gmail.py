@@ -13,6 +13,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from app import vector_store
+from app.core import normalize_text
 
 GOOGLE_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 STATE_TTL_SECONDS = 600
@@ -275,9 +276,23 @@ def get_message(owner_id: str, message_id: str) -> dict:
 
 
 def _extract_text(part: dict) -> str:
-    mime_type = part.get("mimeType", "")
-    data = part.get("body", {}).get("data")
-    if data and (mime_type == "text/plain" or not part.get("parts")):
-        return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4)).decode("utf-8", errors="replace")
-    extracted = [_extract_text(child) for child in part.get("parts", [])]
-    return "\n".join(value for value in extracted if value).strip()
+    plain_parts: list[str] = []
+    html_parts: list[str] = []
+
+    def collect(current: dict) -> None:
+        if current.get("filename"):
+            return
+        mime_type = current.get("mimeType", "").casefold()
+        data = current.get("body", {}).get("data")
+        if data and mime_type in {"text/plain", "text/html"}:
+            decoded = base64.urlsafe_b64decode(data + "=" * (-len(data) % 4)).decode("utf-8", errors="replace")
+            (plain_parts if mime_type == "text/plain" else html_parts).append(decoded)
+            return
+        for child in current.get("parts", []):
+            collect(child)
+
+    collect(part)
+    plain_text = normalize_text("\n".join(plain_parts))
+    if plain_text:
+        return plain_text
+    return normalize_text("\n".join(html_parts))

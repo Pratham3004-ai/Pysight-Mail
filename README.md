@@ -159,6 +159,8 @@ The first version fetches message metadata and fetches the full body only for a
 specific message endpoint. Gmail account data is private; the current local
 SQLite database is unencrypted, so use synthetic or development data until
 credential encryption and production secret management are added.
+Message bodies are returned as readable text: Gmail `text/plain` content is
+preferred, with HTML converted to text when no plain-text body is available.
 
 Analyze text typed on the command line:
 
