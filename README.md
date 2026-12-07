@@ -150,11 +150,16 @@ GET /gmail/messages?q=is:unread&max_results=25&sort_by=date&order=desc
 GET /gmail/messages?q=from:customer@example.com
 GET /gmail/messages?page_token=<next_page_token>
 GET /gmail/messages/<message_id>
+GET /gmail/message?message_id=<message_id>
 ```
 
 Supported local query parameters are `q`, `max_results` (1-100),
 `page_token`, `sort_by` (`date`, `subject`, or `sender`), and `order` (`asc` or
 `desc`). Gmail pagination tokens are opaque and should be passed back unchanged.
+To fetch one complete message using a query parameter in Postman or a browser,
+send `GET /gmail/message?message_id=<message_id>` with the same Bearer token.
+The existing path-parameter form, `GET /gmail/messages/<message_id>`, remains
+available.
 The first version fetches message metadata and fetches the full body only for a
 specific message endpoint. Gmail account data is private; the current local
 SQLite database is unencrypted, so use synthetic or development data until

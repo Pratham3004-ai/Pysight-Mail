@@ -19,6 +19,11 @@
       "name": "Sentiment",
       "item": [
         {
+          "name": "Fetch Gmail message with query parameter",
+          "request": {"method": "GET", "url": "{{baseUrl}}/gmail/message?message_id={{messageId}}"},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Gmail message is returned with its full body', function () {", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json()).to.have.property('id', pm.variables.get('messageId'));", "  pm.expect(pm.response.json()).to.have.property('body');", "});"]}}]
+        },
+        {
           "name": "Normal email",
           "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"source\": \"payload\",\n  \"data\": {\n    \"subject\": \"Delivery feedback\",\n    \"body\": \"My package arrived late and I am disappointed.\"\n  }\n}"}, "url": "{{baseUrl}}/analyze"},
           "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('sentiment succeeds with a fixed label', function () {", "  pm.response.to.have.status(200);", "  pm.expect(['positive','negative','neutral','mixed']).to.include(pm.response.json().sentiment);", "});"]}}]

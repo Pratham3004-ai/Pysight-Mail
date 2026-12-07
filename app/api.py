@@ -199,6 +199,18 @@ async def gmail_message(request: Request, message_id: str):
         raise AppError(str(exc), 400) from exc
 
 
+@app.get("/gmail/message")
+async def gmail_message_by_query(request: Request, message_id: str):
+    """Fetch one complete Gmail message using a query-string message ID."""
+    denied = authorize_scope(request, "gmail:read")
+    if denied:
+        return denied
+    try:
+        return await asyncio.to_thread(get_message, request.state.owner_id, message_id)
+    except (LookupError, OSError, ValueError) as exc:
+        raise AppError(str(exc), 400) from exc
+
+
 async def _load_gmail_email(owner_id: str, message_id: str) -> Email:
     try:
         message = await asyncio.to_thread(get_message, owner_id, message_id)

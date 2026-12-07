@@ -94,6 +94,20 @@ class SentimentInputGuardrailTests(unittest.TestCase):
         self.assertEqual(response.json()["email_id"], "gmail-message-456")
         self.assertEqual(response.json()["sentiment"], "positive")
 
+    def test_get_gmail_message_accepts_message_id_query_parameter(self):
+        gmail_message = {
+            "id": "gmail-message-query",
+            "sender": "customer@example.com",
+            "subject": "Delivery update",
+            "body": "The package arrived safely.",
+        }
+        with patch("app.api.get_message", return_value=gmail_message) as fetch_message:
+            response = self.client.get("/gmail/message", params={"message_id": "gmail-message-query"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), gmail_message)
+        fetch_message.assert_called_once_with(self.user_id, "gmail-message-query")
+
     def test_pii_is_redacted_before_the_offline_classifier_receives_email(self):
         body = "Contact maya@example.com or +1 415-555-0134. The service was great."
         with patch("app.core._offline_response", wraps=core._offline_response) as classifier:
